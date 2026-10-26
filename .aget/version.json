@@ -1,8 +1,8 @@
 {
-  "aget_version": "3.37.0",
+  "aget_version": "3.38.0",
   "manifest_version": "3.0",
   "created": "2025-09-24",
-  "updated": "2026-10-17",
+  "updated": "2026-10-26",
   "template": "supervisor",
   "agent_name": "template-supervisor-aget",
   "instance_type": "template",

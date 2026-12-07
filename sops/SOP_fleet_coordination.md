@@ -91,6 +91,26 @@ Applies when a supervisor agent needs to:
 
 ---
 
+## Procedure 4: Friction Review (weekly)
+
+### Weekly friction review
+
+At the supervisor's recurring fleet review, use the declared, authorized local member locations to prepare the inventory. Preserve every expected member, including ones the supervisor currently cannot read. Paths are absolute or relative to the inventory file. Example with invented members:
+
+```json
+{"fleet":"example-fleet","hook_receipts":true,"record":"/absolute/path/outside/every/repository/custody","members":[{"name":"example-a","location":"members/a"},{"name":"example-b","location":"members/b"}]}
+```
+
+Set up custody once per fleet, before the first review. Declare one custody root, an absolute directory outside every member checkout, git checkout and git directory, in the inventory's `record` (or `--custody`, or AGET_FRICTION_CUSTODY; several declarations must agree). Give the inventory a stable `fleet` ID and keep one AGET_FRICTION_STATE directory on the machine: it holds the fleet's one authoritative checkpoint, which every review writes before it acknowledges its report. The review also keeps `friction_custody_anchor.json` beside the inventory: commit it. The anchor names a member after an owner `retire` act, so commit it only to the repository that already holds your fleet register (`.aget/fleet/FLEET_STATE.yaml`, which names every member) or, if you keep no register, to one whose remote stays private to you. Run the first review with `--baseline` (an owner act; without it a first review is UNAVAILABLE) and review again before trusting the second. The custody record keeps, per member name, every capture, decision and legacy row a review has seen, so one that a checkout, clone, worktree, stash or re-homing later hides is named (`observed_missing`) instead of reading COMPLETE.
+
+The first review of a fleet always reads INCOMPLETE (the owner's baseline). A member whose `scripts/capture_friction.py` is not the S1 script (the published v3.38 hook, a customized hook or none) stays INCOMPLETE until the S1 script replaces it. The review classifies the hook file, not the harness: keep `hook_receipts: true` in the inventory, which also requires an install receipt (`python3 scripts/friction_review_ext.py receipt <member>`, run in the member root once the hook is wired) that matches what it runs and a harness configuration that names the hook under any event, and a member without them stays INCOMPLETE. Neither shows that a prompt reached the hook or that it still does after a later change to the settings, so submit one marked prompt in each member after wiring and after any change to the harness settings, and check that its capture appears. A member whose legacy ledger `sessions/FRICTION_LEDGER.md` has rows stays INCOMPLETE until each row has an owner-reviewed locator. A custody root that is missing, older than a checkpoint or the anchor, or edited makes the review UNAVAILABLE until it is restored ("restore the latest custody root, or `reset`"). Starting over is an owner act: `reset --reason CODE` archives the old record and logs the reason in the anchor; `rebind --reason CODE` re-establishes a lost checkpoint of an intact record and leaves a gap every review reports. When an owner deliberately removes an item, record it with `python3 scripts/friction_review_ext.py retire "$MEMBER_INVENTORY" <member> <item> --reason <code>` (one copy of a counted row per call, or `--count N`); retire a whole member only after removing it from the inventory.
+
+In a member that tracks `sessions/`, the first capture adds `sessions/friction_captures.md` and the first triage changes `.aget/logs/friction_ledger.jsonl`, so a clean-tree check reads that member as dirty until both paths are ignored, or committed only to a repository whose remote stays private to the principal (the capture file holds verbatim notes: never push it to a public remote).
+
+Run `python3 scripts/friction_review_ext.py review "$MEMBER_INVENTORY"`. Present the ranked causes, member coverage, pending IDs and unresolved historical rows to the principal in the weekly review. Exit 2 requires showing the incomplete result alongside any readable members. Missing or unreadable sources never contribute a zero. Rank uses frequency × affected members × unmitigated share × within-reach share of open observations. Pending items await local sorting. Structural-healthy entries permit affirmation or calibration only. The report contains cause codes and local identifiers. Keep the raw notes at source: S1 captures in each member's `sessions/friction_captures.md`, pre-S1 history in `sessions/FRICTION_LEDGER.md` (read as legacy history; S1 tooling never edits it). The principal controls any separate opt-in sharing decision.
+
+---
+
 ## Anti-Patterns
 
 | Anti-Pattern | Description | Consequence |

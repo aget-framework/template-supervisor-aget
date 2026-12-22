@@ -1,5 +1,21 @@
 # Changelog
 
+## [3.40.0] - 2026-12-22
+
+### Added
+
+- `scripts/friction_weekly_report_ext.py`: turns one ranked friction review into a dated page with a line where the principal types a choice. If the review is not complete, the page says so and calls the order provisional. `sops/SOP_fleet_coordination.md` (Weekly friction review) says how to make it.
+
+### Fixed
+
+- `scripts/fleet_scope.py`: the MD5 file fingerprint is marked `usedforsecurity=False`, so Bandit rule B324 no longer reports it. The fingerprint value is unchanged.
+
+### Changed
+
+- Advanced the template's framework version from v3.39.1 to v3.40.0.
+
+No breaking change. For framework changes, see the [core v3.40.0 release notes](https://github.com/aget-framework/aget/blob/v3.40.0/release-notes/v3.40.0.md).
+
 ## [3.39.1] - 2026-12-18
 
 ### Fixed

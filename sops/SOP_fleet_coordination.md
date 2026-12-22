@@ -109,6 +109,17 @@ In a member that tracks `sessions/`, the first capture adds `sessions/friction_c
 
 Run `python3 scripts/friction_review_ext.py review "$MEMBER_INVENTORY"`. Present the ranked causes, member coverage, pending IDs and unresolved historical rows to the principal in the weekly review. Exit 2 requires showing the incomplete result alongside any readable members. Missing or unreadable sources never contribute a zero. Rank uses frequency × affected members × unmitigated share × within-reach share of open observations. Pending items await local sorting. Structural-healthy entries permit affirmation or calibration only. The report contains cause codes and local identifiers. Keep the raw notes at source: S1 captures in each member's `sessions/friction_captures.md`, pre-S1 history in `sessions/FRICTION_LEDGER.md` (read as legacy history; S1 tooling never edits it). The principal controls any separate opt-in sharing decision.
 
+Turn the review into the weekly page. Save the review's output to a file, then render it. Both files name members, so keep them in a private folder:
+
+```bash
+REPORT_DIR=~/friction_reports   # a private folder, outside every repository
+mkdir -p "$REPORT_DIR"
+python3 scripts/friction_review_ext.py review "$MEMBER_INVENTORY" > "$REPORT_DIR/review.json"
+python3 scripts/friction_weekly_report_ext.py render "$REPORT_DIR/review.json" --date YYYY-MM-DD --out-dir "$REPORT_DIR"
+```
+
+From the second week on, add `--previous "$REPORT_DIR/weekly_friction_report_<last date>.json"`, so the page shows what changed. Render the page also when the review exits 2: the page then says that the review is incomplete and calls the order provisional. Show the page to the principal, who types a choice on its last line. Exit 0 means a complete review, 1 means the page was written for an incomplete or unavailable review, and 2 means nothing was written.
+
 ---
 
 ## Anti-Patterns

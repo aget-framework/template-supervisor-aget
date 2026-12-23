@@ -17,7 +17,7 @@ cd my-supervisor-name
 # Update identity in .aget/version.json
 # - agent_name: "my-supervisor-name" (match directory name)
 # - instance_type: "AGET" (supervisors typically have write permissions)
-# - domain: "coordination" or your domain
+# - domain: "supervision" (keep this value: tests/test_supervisor_role.py requires it)
 
 # Run contract tests to validate
 python3 -m pytest tests/ -v

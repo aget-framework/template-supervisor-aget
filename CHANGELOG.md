@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.40.1] - 2026-12-23
+
+### Fixed
+
+- `README.md` (Quick Start, step 2) and `CUSTOMIZATION_GUIDE.md`: the identity step now shows `"domain": "supervision"`, the value `tests/test_supervisor_role.py` requires. Before, the README said `your-domain` and the guide offered `coordination`, and the test failed.
+
+### Changed
+
+- Advanced the template's framework version from v3.40.0 to v3.40.1.
+
+No breaking change. For framework changes, see the [core v3.40.1 release notes](https://github.com/aget-framework/aget/blob/v3.40.1/release-notes/v3.40.1.md).
+
 ## [3.40.0] - 2026-12-22
 
 ### Added

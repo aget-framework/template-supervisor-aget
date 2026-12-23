@@ -2,7 +2,7 @@
 
 > Coordinate agent fleets with broadcast, review, and escalation capabilities
 
-**Version**: v3.40.0 | **Archetype**: Supervisor | **Skills**: 45 installed; 29 required universal
+**Version**: v3.40.1 | **Archetype**: Supervisor | **Skills**: 45 installed; 29 required universal
 
 ---
 
@@ -75,7 +75,7 @@ cd my-supervisor-agent
 # 2. Configure identity
 # Edit .aget/version.json:
 #   "agent_name": "my-supervisor-agent"
-#   "domain": "your-domain"
+#   "domain": "supervision"   # keep this value: tests/test_supervisor_role.py requires it
 
 # 3. Verify setup
 python3 -m pytest tests/ -v
@@ -121,7 +121,7 @@ Skills are provided by the template. Agents and rules directories are scaffolded
 
 | Attribute | Value |
 |-----------|-------|
-| **Framework** | [AGET v3.40.0](https://github.com/aget-framework/aget) |
+| **Framework** | [AGET v3.40.1](https://github.com/aget-framework/aget) |
 | **Archetype** | Supervisor |
 | **Skills** | 45 installed (29 required universal + 16 additional); see `.claude/skills/` |
 | **Ontology** | 8 concepts, 3 clusters |
@@ -149,4 +149,4 @@ Skills are provided by the template. Agents and rules directories are scaffolded
 
 **AGET Framework** | Apache 2.0 | [Issues](https://github.com/aget-framework/aget/issues)
 
-AGET version: 3.40.0
+AGET version: 3.40.1

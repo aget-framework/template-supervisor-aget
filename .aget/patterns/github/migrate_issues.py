@@ -211,6 +211,22 @@ class IssueMigrator:
             self.failed.append(file_path)
             return False
 
+    def preview(self, files: List[Path]) -> bool:
+        """Show what a migration would send. Creates no issue and writes no file."""
+        print(f"DRY RUN: nothing is sent. Target repository: {self.repo}"
+              + (" (public, used when --repo is not given)" if self.repo == "aget-framework/aget" else ""))
+        ok = True
+        for file_path in files:
+            yaml_issue = self.load_yaml_issue(file_path)
+            if not yaml_issue:
+                ok = False
+                continue
+            data = self.yaml_to_github_format(yaml_issue)
+            print(f"\n📄 {file_path.name}\n   Title: {data['title']}\n   State: {data['state']}")
+            print(f"   Labels: {', '.join(data['labels'])}\n{data['body']}")
+        print(f"\nWould create {len(files)} issue(s) at most")
+        return ok
+
     def migrate_directory(self, directory: Path) -> None:
         """Migrate all YAML files in directory"""
         yaml_files = list(directory.glob("*.yaml")) + list(directory.glob("*.yml"))
@@ -252,7 +268,7 @@ def main():
     parser = argparse.ArgumentParser(description="Migrate YAML issues to GitHub")
     parser.add_argument("path", nargs="?", default=".aget/issues",
                        help="Path to YAML file or directory (default: .aget/issues)")
-    parser.add_argument("--repo", help="Target repository (defaults to hub)")
+    parser.add_argument("--repo", help="Target repository, OWNER/NAME (needed unless --dry-run)")
     parser.add_argument("--dry-run", action="store_true",
                        help="Show what would be migrated without creating issues")
 
@@ -263,7 +279,16 @@ def main():
         print(f"❌ Path not found: {path}")
         sys.exit(1)
 
+    if not args.repo and not args.dry_run:
+        print("❌ Name the repository with --repo OWNER/NAME. Nothing was sent.")
+        print("   Without it, the issues would go to the public AGET repository. To look first: --dry-run")
+        sys.exit(1)
+
     migrator = IssueMigrator(args.repo)
+
+    if args.dry_run:
+        files = [path] if path.is_file() else sorted(path.glob("*.yaml")) + sorted(path.glob("*.yml"))
+        sys.exit(0 if migrator.preview(files) else 1)
 
     if path.is_file():
         success = migrator.migrate_file(path)

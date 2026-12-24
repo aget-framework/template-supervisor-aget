@@ -13,13 +13,13 @@ When user says "wake up" or "hey":
 
 ### Wind Down Protocol
 When user says "wind down" or "save work":
-- Commit changes
+- Commit only the files the user staged with `git add`; everything else stays on this computer only: name it
 - Create session notes
 - Show completion
 
 ### Sign Off Protocol
 When user says "sign off" or "all done":
-- Quick save and exit
+- Run `python3 scripts/session_protocol.py sign-off`, report its warnings word for word, never push by hand
 - No questions
 
 ## Directory Structure

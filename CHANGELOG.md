@@ -1,5 +1,32 @@
 # Changelog
 
+## [3.40.2] - 2026-12-24
+
+### Changed
+
+- **Wind-down and sign-off commit only the files you staged with `git add`. Everything else stays on this computer only.** The script names them, at most 20 in each of its lists, and says how many more there are. Files that Git ignores are not named. Up to v3.40.1, both committed every file that Git did not ignore, and sign-off sent them; `.env` was ignored already, a name like `.env.local` was not. Run `git add <file>` for what belongs in the commit; to take a file back out before it, run `git restore --staged <file>`.
+- **An agent made from v3.40.1 or earlier keeps its old session scripts until you replace them.** In its folder, `find -L . -name '*.py' -not -path '*/tests/*' -exec grep -lE 'add[^a-z]+-A' {} +` names each of them; keep a copy of yours, then copy the file with the same path from this release over it. In a supervisor that holds the migration kit it also names `scripts/migration_kit/after_run_check.py`, which only mentions the command in a comment: leave it as it is.
+- `scripts/session_protocol.py wind-down` writes its session note to `sessions/`, which Git ignores here, and no longer to the top folder. `.aget/patterns/session/wind_down.py` still writes to `SESSION_NOTES/`, which Git does not ignore.
+- `scripts/session_protocol.py note` says so when the note could not be saved.
+- Sign-off names the files it sends. It sends nothing while an unsent commit holds a file that by its name is a password or key file (`.env` and its variants, `credentials.json`, `id_rsa`, `*.pem`), names the commits, and gives you a sentence for your coding agent that has the file taken out.
+- `.aget/patterns/session/wind_down_safe.py` sends nothing from a branch that has no place on the remote yet, and prints the command that does.
+- Sign-off says "Pushed" only when git reports that the push arrived.
+- `.aget/patterns/github/migrate_issues.py` stops without `--repo OWNER/NAME`. Before, it sent the issues to the public AGET repository.
+- The issue commands and the reasons for the size limit moved out of `AGENTS.md`, to `.aget/docs/ISSUE_COMMANDS.md` and `.aget/docs/CONFIGURATION_SIZE.md`.
+- `README.md`: the Quick Start names the packages the checks need.
+- Advanced the template's framework version from v3.40.1 to v3.40.2.
+
+### Fixed
+
+- `.aget/patterns/github/migrate_issues.py --dry-run` sent the issues for real. It now sends nothing.
+- `setup.sh` runs once. A second run stops and changes nothing; before, it replaced `README.md` and that day's setup record. A `README.md` that is a link, or is not committed as it stands, is kept as `README.before-setup.md`. A committed one is replaced and stays in Git.
+- `scripts/session_protocol.py`: a hand-over note stays until a wake-up has shown it. Before, the next command could remove it unread.
+- `validate.sh` looks for the pattern folder where it is, `.aget/patterns/`, and for placeholders only in `AGENTS.md` and `README.md`.
+- `scripts/permission_cleanup.py`: a second run on the same day no longer writes over the backup of your settings from the first.
+- `.gitignore` leaves out more password and key files, and the backups of your Claude settings.
+
+For framework changes, see the [core v3.40.2 release notes](https://github.com/aget-framework/aget/blob/v3.40.2/release-notes/v3.40.2.md).
+
 ## [3.40.1] - 2026-12-23
 
 ### Fixed

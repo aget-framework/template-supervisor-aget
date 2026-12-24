@@ -1,7 +1,7 @@
 # Agent Configuration
 
-@aget-version: 3.40.1
-@aget-canonical-specs: https://github.com/aget-framework/aget/tree/v3.40.1/specs — reliance-only conformance (D-1, 2026-07-04): this template runs the version's features; specs are canonical-referenced, not copied locally
+@aget-version: 3.40.2
+@aget-canonical-specs: https://github.com/aget-framework/aget/tree/v3.40.2/specs — reliance-only conformance (D-1, 2026-07-04): this template runs the version's features; specs are canonical-referenced, not copied locally
 
 ## Agent Compatibility
 This configuration follows the AGENTS.md open-source standard for universal agent configuration.
@@ -25,7 +25,7 @@ AGET occupies a unique niche in the agent framework landscape:
 - Human-centric governance (gated releases, evidence-based planning)
 
 ## Project Context
-template-supervisor-aget - Supervisor AGET template - v3.40.1
+template-supervisor-aget - Supervisor AGET template - v3.40.2
 
 **Note**: Update this section when instantiating template:
 - Change project name to your supervisor agent name
@@ -300,56 +300,7 @@ vim .aget/version.json  # Set "portfolio": "main"
 
 **Policy**: AGENTS.md must remain under 40,000 characters to ensure reliable Claude Code processing (L146).
 
-**Template baseline**: This template is currently ~18k chars (excellent starting point with significant headroom)
-
-### Why Size Matters
-
-Large configuration files (>40k characters) cause performance degradation:
-- Visible processing delays ("Synthesizing..." indicator)
-- Increased latency on all commands (wake up, wind down, etc.)
-- Degraded user experience
-
-**Performance correlation** (per L146):
-| Size | Wake Latency | User Experience |
-|------|--------------|-----------------|
-| <25k | <0.5s | Excellent (immediate) |
-| 25-35k | <1s | Fast (minimal delay) |
-| 35-40k | 1-2s | Borderline noticeable |
-| >40k | 2-3s | Noticeable delay (⚠️) |
-
-### For Template Users
-
-**When customizing this template for your supervisor instance:**
-
-1. **Monitor size as you add content:**
-   ```bash
-   # Check current size
-   wc -c AGENTS.md
-   ```
-
-2. **Warning threshold: 35,000 characters**
-   - If approaching 35k, extract detailed content before adding more
-
-3. **What to extract** (priority order for supervisor instances):
-   - **Detailed protocols** → `.aget/docs/protocols/` (keep quick reference inline)
-   - **Extended examples** → `.aget/docs/examples/` (verbose interaction examples)
-   - **Helper tool documentation** → `.aget/docs/tools/` (tool usage with examples)
-   - **Historical context** → `.aget/evolution/` (learnings and decisions)
-
-4. **What to keep inline in your instance:**
-   - Agent identity and role (your specific supervisor context)
-   - Core protocols (wake/wind down/substantial change)
-   - Commands you use frequently
-   - Quick references (1-2 lines per concept)
-
-### For Template Maintainers
-
-**For template maintainers** (aget-framework contributors):
-
-- **Target**: Keep template under 25k chars (provides 10k+ buffer for users)
-- **Design principle**: Template is starting point, not comprehensive guide
-- **Detailed guidance**: Move to `.aget/docs/` with inline references
-- **Examples**: Link to external docs rather than embedding lengthy examples
+**Warning threshold**: 30,000 bytes; above it `scripts/health_check.py` warns. Why, and what to move out first: `.aget/docs/CONFIGURATION_SIZE.md`.
 
 **Pattern**: L146 (Configuration Size Management)
 **Full details**: `.aget/evolution/L146_configuration_size_management.md` (in supervisor instances)
@@ -534,7 +485,7 @@ When user says "wind down" or "save work":
     echo "Consolidate before committing"
   fi
   ```
-- Commit changes with descriptive message
+- Commit only the files the user staged with `git add`; everything else stays on this computer only: name it
 - Create session notes in `sessions/SESSION_YYYY-MM-DD.md`
   - Use Session Metadata Standard v1.0 (see `.aget/docs/SESSION_METADATA_STANDARD_v1.0.md` if available)
   - Include YAML frontmatter with quantitative metrics when possible
@@ -563,7 +514,7 @@ When verifying multi-repository deployment:
 
 ### Sign Off Protocol
 When user says "sign off" or "all done":
-- Quick save and exit
+- Run `python3 scripts/session_protocol.py sign-off`, report its warnings word for word, never push by hand
 - No questions
 
 ## Release Governance (L465, L467, L511)
@@ -582,102 +533,7 @@ See: `sops/SOP_release_process.md` (when available)
 ### GitHub Issues Integration
 Issues are tracked via GitHub Issues. Supervisors typically manage centralized triage.
 
-#### Check Issues
-```bash
-# Display dashboard - ALL agent-filed issues
-python3 .aget/patterns/github/list_issues.py --dashboard
-
-# List open issues
-python3 .aget/patterns/github/list_issues.py --state open
-
-# Filter by severity
-python3 .aget/patterns/github/list_issues.py --severity critical
-```
-
-#### File New Issue (with Auto-Routing & Ownership)
-```bash
-# Create issue with auto-detection, routing, and owner assignment
-python3 .aget/patterns/github/create_issue.py \
-  --title "Issue title" \
-  --body "Description"
-
-# System automatically:
-# - Detects severity and type
-# - Determines routing (critical → escalate, agent → that agent, etc.)
-# - Assigns owner based on routing
-# - Posts notification comment with SLA
-
-# Specify severity and type explicitly
-python3 .aget/patterns/github/create_issue.py \
-  --title "Critical bug" \
-  --body "Details" \
-  --severity critical \
-  --type bug
-
-# Disable auto-assignment (file without owner)
-python3 .aget/patterns/github/create_issue.py \
-  --title "Need triage" \
-  --body "Unsure who should own this" \
-  --no-auto-assign
-```
-
-#### Assign Issue Owner
-```bash
-# Auto-assign based on routing logic
-python3 .aget/patterns/github/assign_issue.py 123 --auto
-
-# Manual assignment
-python3 .aget/patterns/github/assign_issue.py 123 --owner worker-agent-name
-
-# Reassign with reason
-python3 .aget/patterns/github/assign_issue.py 123 \
-  --owner another-agent \
-  --reason "Better expertise with this domain"
-
-# Batch assign all unassigned issues
-python3 .aget/patterns/github/assign_issue.py --batch
-```
-
-#### Acknowledge Issue (Owner Action)
-```bash
-# When assigned an issue, acknowledge within SLA (24h-2wks based on severity)
-# Post comment:
-
-gh issue comment 123 --body "$(cat <<'EOF'
-**Acknowledgment**
-
-✅ Confirmed ownership
-⏰ Target resolution: YYYY-MM-DD
-📊 Status: planned
-
-[Optional context]
-EOF
-)"
-
-# Add acknowledged status
-gh issue edit 123 --add-label "status:acknowledged"
-```
-
-#### Update Issue
-```bash
-# Change state
-python3 .aget/patterns/github/update_issue.py 123 --state in-progress
-
-# Add comment
-python3 .aget/patterns/github/update_issue.py 123 --comment "Working on fix"
-
-# Mark resolved
-python3 .aget/patterns/github/update_issue.py 123 --resolve "Fixed by updating X"
-
-# Close with resolution (full workflow)
-gh issue close 123 --comment "$(cat <<'EOF'
-**Resolution**
-✅ Completed in commit abc123
-📝 Outcome: [what was done]
-🎯 Verification: [how to verify]
-EOF
-)"
-```
+The commands to check, file, assign, acknowledge, update and close an issue: `.aget/docs/ISSUE_COMMANDS.md`.
 
 ### Issue Conventions
 

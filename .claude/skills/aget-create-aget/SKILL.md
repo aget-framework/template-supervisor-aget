@@ -41,15 +41,18 @@ Parse input for template type and agent name.
 - Agent name follows convention: `-aget` (internal KB) or `-AGET` (external systems) per L480
 - Target directory does not already exist
 
-```bash
-# Check template exists
-ls /path/to/aget-framework/template-{type}-aget/
+The core repository `aget` and the template must stand next to this supervisor's folder, and the new agent must not exist yet:
 
-# Check agent doesn't exist
-ls /path/to/target/{agent-name}/ 2>/dev/null && echo "EXISTS - confirm overwrite" || echo "OK"
+```bash
+ls -d ../aget/scripts/instantiate_template.py ../template-{type}-aget ../{agent-name}
+python3 -c "import pytest, yaml"
 ```
 
-If validation fails, report error and stop.
+- `../aget/...` or `../template-{type}-aget` missing: ask the user, then fetch it with `git clone https://github.com/aget-framework/aget ../aget` or `git clone https://github.com/aget-framework/template-{type}-aget ../template-{type}-aget`.
+- `../{agent-name}` listed: it exists already. Stop and ask for another name; never write over it.
+- The second line prints "No module named ...": the packages are missing in this window. Tell the user to run the environment block of this template's `README.md` (Quick Start) and to open the CLI agent from that window.
+
+If the name does not end in `-aget` or `-AGET`, or a folder stays missing, report it and stop.
 
 ### Template Selection Guide
 
@@ -98,26 +101,23 @@ Wait for user confirmation before proceeding.
 Run the instantiation script:
 
 ```bash
-python3 /path/to/aget-framework/aget/scripts/instantiate_template.py \
+python3 ../aget/scripts/instantiate_template.py \
   --template template-{type}-aget \
-  --name {agent-name}
+  --name {agent-name} \
+  --output ..
 ```
 
 **Known limitations** of `instantiate_template.py` (document, don't fix — aget/ repo scope):
 - Does not handle `-aget` vs `-AGET` suffix distinction
 - Does not deploy session scripts to `scripts/` (only `.aget/patterns/session/`)
 - Does not copy specs from staging to instance `specs/`
-- Does not create CLAUDE.md symlink
 - Does not deploy archetype-specific skill specs
 
-After script completes, perform manual steps:
+The script puts the new agent beside this supervisor, in `../{agent-name}`, and makes its `CLAUDE.md` link. After it completes, perform manual steps:
 
 ```bash
 # Copy specs from staging
-cp planning/artifacts/{agent-name}/specs/* {agent-name}/specs/
-
-# Create CLAUDE.md symlink (L487)
-cd {agent-name} && ln -s AGENTS.md CLAUDE.md
+cp planning/artifacts/{agent-name}/specs/* ../{agent-name}/specs/
 
 # Deploy session scripts if not present
 # (Check if scripts/wake_up.py exists; if not, copy from template)
@@ -144,13 +144,13 @@ Run structural validation:
 
 ```bash
 # Contract tests
-cd {agent-name} && python3 -m pytest tests/ -v
+cd ../{agent-name} && python3 -m pytest tests/ -v
 
 # Structural validation (if available)
-python3 /path/to/aget-framework/aget/validation/validate_template_instance.py {agent-name}/
+python3 ../aget/verification/validate_template_instance.py ../{agent-name}/
 
 # Operational test: wake up
-cd {agent-name} && python3 scripts/wake_up.py
+cd ../{agent-name} && python3 scripts/wake_up.py
 ```
 
 Report results. If failures, guide remediation.

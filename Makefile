@@ -36,8 +36,7 @@ clean:  ## Clean up generated files
 	find . -type f -name "*.pyc" -delete
 
 install:  ## Install dependencies
-	pip install -e .
-	pip install pytest pytest-cov
+	python3 -m pip install -r requirements.txt pytest-cov
 
 lint:  ## Run linting checks
 	python -m ruff check src/ tests/

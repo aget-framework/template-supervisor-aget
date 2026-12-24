@@ -64,8 +64,8 @@ check $? ".gitignore exists"
 [ -d ".aget" ]
 check $? ".aget/ directory exists"
 
-[ -d "patterns" ]
-check $? "patterns/ directory exists"
+[ -d ".aget/patterns" ]
+check $? ".aget/patterns/ directory exists"
 
 [ -d "scripts" ]
 check $? "scripts/ directory exists"
@@ -94,21 +94,21 @@ echo "Checking patterns..."
 echo
 
 # Check patterns
-if [ -f "patterns/documentation/smart_reader.py" ]; then
-    python3 patterns/documentation/smart_reader.py README.md > /dev/null 2>&1
+if [ -f ".aget/patterns/documentation/smart_reader.py" ]; then
+    python3 .aget/patterns/documentation/smart_reader.py README.md > /dev/null 2>&1
     check $? "smart_reader.py works"
 else
-    warn "patterns/documentation/smart_reader.py missing"
+    warn ".aget/patterns/documentation/smart_reader.py missing"
 fi
 
 echo
 echo "Checking for placeholders..."
 echo
 
-# Check for uncustomized placeholders
-if grep -r "{{" . --include="*.md" --include="AGENTS.md" 2>/dev/null | grep -v templates/ | grep -v ".git" > /dev/null; then
-    warn "Uncustomized placeholders found (run ./setup.sh)"
-    grep -r "{{" . --include="*.md" --include="AGENTS.md" 2>/dev/null | grep -v templates/ | grep -v ".git" | head -3
+# Check for uncustomized placeholders, only in the two files that setup.sh fills in
+if grep -H "{{" AGENTS.md README.md > /dev/null 2>&1; then
+    warn "Uncustomized placeholders found (replace them by hand, or run ./setup.sh if it never ran)"
+    grep -H "{{" AGENTS.md README.md 2>/dev/null | head -3
 else
     echo -e "${GREEN}✓${NC} No uncustomized placeholders"
 fi

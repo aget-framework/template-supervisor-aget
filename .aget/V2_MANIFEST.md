@@ -35,8 +35,8 @@ src/                       # Agent source code
 
 ### Session Management (Priority 1)
 - ✅ `session/wake_up.py` - Initialize session, show status
-- ✅ `session/wind_down.py` - Save work with commits
-- ✅ `session/wind_down_safe.py` - Quick exit without commits
+- ✅ `session/wind_down.py` - Commit the staged files, write notes
+- ✅ `session/wind_down_safe.py` - Quick exit: commit the staged files and push them
 - ✅ `session/commit_verification.py` - Verify commit safety
 
 ### GitHub Integration (Priority 1)

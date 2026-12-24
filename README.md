@@ -2,7 +2,7 @@
 
 > Coordinate agent fleets with broadcast, review, and escalation capabilities
 
-**Version**: v3.40.1 | **Archetype**: Supervisor | **Skills**: 45 installed; 29 required universal
+**Version**: v3.40.2 | **Archetype**: Supervisor | **Skills**: 45 installed; 29 required universal
 
 ---
 
@@ -67,29 +67,46 @@ See: [`ontology/ONTOLOGY_supervisor.yaml`](ontology/ONTOLOGY_supervisor.yaml)
 
 ## Quick Start
 
+Once, a Python environment with the two packages the checks need:
+
 ```bash
-# 1. Clone the template
-git clone https://github.com/aget-framework/template-supervisor-aget.git my-supervisor-agent
-cd my-supervisor-agent
-
-# 2. Configure identity
-# Edit .aget/version.json:
-#   "agent_name": "my-supervisor-agent"
-#   "domain": "supervision"   # keep this value: tests/test_supervisor_role.py requires it
-
-# 3. Verify setup
-python3 -m pytest tests/ -v
-# Expected: All tests passing
+python3 -m venv ~/.venvs/aget
+source ~/.venvs/aget/bin/activate
+python3 -m pip install pytest pyyaml
 ```
+
+In every new terminal window, run the `source` line again first.
+
+One folder with the supervisor, the core, and the template for the first agent:
+
+```bash
+mkdir aget-framework
+cd aget-framework
+git clone https://github.com/aget-framework/template-supervisor-aget my-supervisor
+git clone https://github.com/aget-framework/aget
+git clone https://github.com/aget-framework/template-worker-aget
+```
+
+In `my-supervisor/.aget/version.json`, change `"agent_name"` to `"my-supervisor"` and keep every other line: the tests check them. Then test it:
+
+```bash
+cd my-supervisor
+python3 -m pytest tests/ -v
+```
+
+All tests should pass.
+
+Open your CLI agent (Claude Code, Codex CLI, or Gemini CLI) from this same window and say "wake up". Then tell it: `/aget-create-aget worker my-first-worker-aget`
+
+An agent's name ends in `-aget` or `-AGET`; the creation script refuses any other name.
 
 ### Try the Skills
 
-```bash
-# In Claude Code CLI
-/aget-broadcast-fleet    # Send fleet communication
-/aget-review-agent       # Review specific agent health
-/aget-escalate-issue     # Escalate beyond current scope
-```
+In your CLI agent:
+
+- `/aget-broadcast-fleet`: Send fleet communication
+- `/aget-review-agent`: Review specific agent health
+- `/aget-escalate-issue`: Escalate beyond current scope
 
 ---
 
@@ -121,7 +138,7 @@ Skills are provided by the template. Agents and rules directories are scaffolded
 
 | Attribute | Value |
 |-----------|-------|
-| **Framework** | [AGET v3.40.1](https://github.com/aget-framework/aget) |
+| **Framework** | [AGET v3.40.2](https://github.com/aget-framework/aget) |
 | **Archetype** | Supervisor |
 | **Skills** | 45 installed (29 required universal + 16 additional); see `.claude/skills/` |
 | **Ontology** | 8 concepts, 3 clusters |
@@ -149,4 +166,4 @@ Skills are provided by the template. Agents and rules directories are scaffolded
 
 **AGET Framework** | Apache 2.0 | [Issues](https://github.com/aget-framework/aget/issues)
 
-AGET version: 3.40.1
+AGET version: 3.40.2

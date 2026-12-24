@@ -8,20 +8,34 @@
 
 ## Quick Start (< 5 minutes)
 
+Once, a Python environment with the two packages the checks need:
+
 ```bash
-# Clone the template
-git clone https://github.com/aget-framework/template-supervisor-aget my-supervisor-name
+python3 -m venv ~/.venvs/aget
+source ~/.venvs/aget/bin/activate
+python3 -m pip install pytest pyyaml
+```
 
-cd my-supervisor-name
+In every new terminal window, run the `source` line again first.
 
-# Update identity in .aget/version.json
-# - agent_name: "my-supervisor-name" (match directory name)
-# - instance_type: "AGET" (supervisors typically have write permissions)
-# - domain: "supervision" (keep this value: tests/test_supervisor_role.py requires it)
+One folder with the supervisor, the core, and the template for the first agent:
 
-# Run contract tests to validate
+```bash
+mkdir aget-framework
+cd aget-framework
+git clone https://github.com/aget-framework/template-supervisor-aget my-supervisor
+git clone https://github.com/aget-framework/aget
+git clone https://github.com/aget-framework/template-worker-aget
+```
+
+In `my-supervisor/.aget/version.json`, change `"agent_name"` to `"my-supervisor"` and keep every other line: the tests check them. Then test it:
+
+```bash
+cd my-supervisor
 python3 -m pytest tests/ -v
 ```
+
+All tests should pass.
 
 **Next**: Customize fleet registry (see Supervisor-Specific Customization below)
 
@@ -214,8 +228,9 @@ portfolios:
 
 **Create initial evolution logs** documenting setup:
 
+For example, your fleet's baseline:
+
 ```bash
-# Example: Document your fleet's baseline
 cat > .aget/evolution/L001_initial_fleet_baseline.md <<'EOF'
 # L001: Initial Fleet Baseline
 
@@ -378,7 +393,7 @@ echo "# My Pattern" > patterns/my-patterns/first.md
 
 After customization, run:
 ```bash
-./validate.sh  # Checks your setup
+./validate.sh
 ```
 
 ## Tips
@@ -391,10 +406,15 @@ After customization, run:
 ## Reset to Template
 
 If you need to start over:
+`setup.sh` runs once, so the second line moves its own record out of this folder first:
+
 ```bash
 git reset --hard
+mv .aget/evolution/INIT-*-setup.md ..
 ./setup.sh
 ```
+
+`git reset --hard` discards every change that is not committed.
 
 ---
 *Customization is iterative - start simple, evolve as needed*

@@ -5,10 +5,74 @@ Commit Verification Pattern for AGET Sessions
 CRITICAL REQUIREMENT: Never claim success without verification
 """
 
+import re
 import subprocess
 import sys
 from enum import Enum
 from typing import Optional, Tuple
+
+# The same block stands in every session script, because each one also has to work when it is copied alone
+KEY_FILE = re.compile(r'(^|/)([^/]*\.env(\.[^/]*)?|\.env[^/]*|[^/]*\.pem|credentials\.json|\.netrc|id_(rsa|dsa|ecdsa|ed25519))(/|$)', re.I)
+# What the session scripts write themselves: no reason to warn anybody
+OWN_FILES = ['**/.session_state.json', '**/.session_state.backup', '**/.session_config.json', '**/.aget/.wind_down*']
+# Notes, written by the scripts or by the person: always named, but no warning
+NOTE_FILE = re.compile(r'(^|/)(SESSION_NOTES/(.*/)?|sessions/)session_[^/]*\.md$', re.I)
+
+
+def git(*args, cwd=None):
+    """Exit code and output of one git call; a file name may hold any character"""
+    try:
+        r = subprocess.run(['git', *args], cwd=cwd, capture_output=True, text=True, errors='replace', timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return 1, ''
+    return r.returncode, r.stdout
+
+
+def staged_files(cwd=None):
+    """Names of the staged files, or None when git cannot tell"""
+    code, out = git('diff', '--cached', '--name-only', '--no-renames', '-z', cwd=cwd)
+    return None if code else out.split('\0')[:-1]
+
+
+def is_key_file(name):
+    """A file that by its name holds a password or a private key"""
+    return bool(KEY_FILE.search(name)) and not name.lower().endswith(('.example', '.sample', '.template'))
+
+
+def short_list(names):
+    """At most twenty names, and how many more there are"""
+    return ', '.join(names[:20]) + (f" and {len(names) - 20} more" if len(names) > 20 else '')
+
+
+def say_left_behind(cwd=None):
+    """Name the person's changes that are in no commit. True when there are any, None when they are only session notes."""
+    where = ['--', ':(top)', *[f':(top,exclude,glob){p}' for p in OWN_FILES]]
+    code, out = git('status', '--porcelain', '-z', '--no-renames', *where, cwd=cwd)
+    if code:
+        print("⚠ Cannot read which files are not committed; run git status")
+        return True
+    # git names a new folder as one entry; look inside, so that a key file in it is named too
+    new = git('ls-files', '-z', '--others', '--exclude-standard', '--full-name', *where, cwd=cwd)[1].split('\0')
+    top = git('rev-parse', '--show-prefix', cwd=cwd)[1].strip() and ':/'
+    keys, notes, others = [], [], []
+    for name in [row[3:] for row in out.split('\0') if row]:
+        inside = [f for f in new if f and f.startswith(name)] if name.endswith('/') else []
+        inside = inside or [name]
+        keys += [f for f in inside if is_key_file(f)]
+        rest = [f for f in inside if not is_key_file(f)]
+        if rest and all(NOTE_FILE.search(f) for f in rest):
+            notes += rest
+        elif rest:
+            others.append(top + name)
+    if others:
+        print(f"⚠ Not committed, only on this disk: {short_list(others)}")
+        print("  To commit: git add <file>, then run this again")
+    if keys:
+        print(f"⚠ Not committed, and best kept out of Git: {short_list(keys)}")
+    if notes:
+        print(f"  Session notes, not committed: {short_list(notes)}")
+    return True if others or keys else None if notes else False
+
 
 class OutputLevel(Enum):
     CRITICAL = 0  # Cannot be silenced, exits non-zero
@@ -39,15 +103,15 @@ def verify_commit() -> Tuple[bool, Optional[str], Optional[str]]:
     Verify that commit succeeded and return commit SHA
     Returns: (success, commit_sha, error_message)
     """
-    # Check if there are uncommitted changes
-    success, stdout, stderr = run_command("git status --porcelain")
+    # Check that everything staged was committed; files the person did not stage are theirs
+    success, stdout, stderr = run_command("git diff --cached --name-only")
     if not success:
         return (False, None, f"Cannot check git status: {stderr}")
 
     if stdout.strip():
-        # There are uncommitted changes
+        # There are staged changes left
         uncommitted = len(stdout.strip().split('\n'))
-        return (False, None, f"{uncommitted} uncommitted changes remain")
+        return (False, None, f"{uncommitted} staged changes remain")
 
     # Get the last commit SHA
     success, stdout, stderr = run_command("git rev-parse --short HEAD")
@@ -70,19 +134,18 @@ def safe_commit(message: str) -> bool:
     """
     print(f"{OutputLevel.INFO.name}: Committing changes...")
 
-    # First, add all changes
-    success, stdout, stderr = run_command("git add -A")
-    if not success:
-        print(f"🚨 {OutputLevel.CRITICAL.name}: Failed to stage changes")
-        print(f"   Error: {stderr}")
-        print(f"   Recovery: Run 'git add -A' manually and check for errors")
-        return False
-
+    # Only what the person staged; never add a file for them
     # Check what we're about to commit
     success, stdout, stderr = run_command("git diff --staged --stat")
     if not success:
         print(f"⚠️ {OutputLevel.WARNING.name}: Cannot preview changes")
     elif not stdout.strip():
+        left = say_left_behind()
+        if left:
+            print(f"{OutputLevel.WARNING.name}: Nothing committed: no files are staged")
+            return False
+        if left is None:
+            return True
         print(f"{OutputLevel.INFO.name}: No changes to commit")
         return True
     else:
@@ -140,6 +203,7 @@ def safe_commit(message: str) -> bool:
     print(f"✅ {OutputLevel.SUCCESS.name}: Commit successful")
     print(f"   Commit: {commit_sha}")
     print(f"   Message: {message[:50]}...")
+    say_left_behind()
 
     return True
 
@@ -150,7 +214,7 @@ def main():
     message = sys.argv[1] if len(sys.argv) > 1 else "chore: Save work"
 
     if safe_commit(message):
-        print("✅ Work saved successfully")
+        print("✅ Done: nothing that was staged is left uncommitted")
         sys.exit(0)
     else:
         print("🚨 FAILED to save work - manual intervention required")

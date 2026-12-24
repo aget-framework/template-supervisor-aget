@@ -58,10 +58,18 @@ python3 -m pytest tests/ -v
 ```
 
 ### Step 3: Commit and Tag
+Look at the list before you add anything: keys and private files stay out. Add only files of this release.
+
 ```bash
-git add -A
-git commit -m "release: vX.Y.Z — [summary]"
-git tag vX.Y.Z
+git status --short
+```
+
+The `&&` at the end of each line stops the rest when one step fails, so that no tag goes to an older commit:
+
+```bash
+git add <file> <file> &&
+git commit -m "release: vX.Y.Z — [summary]" &&
+git tag vX.Y.Z &&
 git push origin main --tags
 ```
 

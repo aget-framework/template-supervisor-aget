@@ -123,7 +123,7 @@ For SSH-based git operations:
 
 ### Uncommitted Changes
 **Problem**: Losing work due to git confusion
-**Solution**: Use AGET session management (wake/wind-down/sign-off)
+**Solution**: `git add` the files you want to keep, then wind down or sign off. Both commit only what you staged; everything else stays on this computer only, and the script names it
 
 ## Quick Prerequisite Check
 

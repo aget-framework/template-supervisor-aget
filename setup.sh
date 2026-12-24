@@ -11,6 +11,16 @@ echo "   Creating your personalized AGET governance layer"
 echo "════════════════════════════════════════════════════════"
 echo
 
+# Setup runs once: a second run would replace README.md and today's setup record.
+shopt -s nullglob
+PREVIOUS=(.aget/evolution/INIT-*-setup.md)
+shopt -u nullglob
+if [ ${#PREVIOUS[@]} -gt 0 ]; then
+    echo "Setup already ran here (${PREVIOUS[0]}). Nothing was changed."
+    echo "Edit AGENTS.md and README.md by hand. To run setup again, move that record away first."
+    exit 1
+fi
+
 # Function to replace placeholders
 replace_placeholder() {
     local placeholder=$1
@@ -46,6 +56,14 @@ if [ -f "templates/AGENTS.md.template" ] && [ ! -f "AGENTS.md" ]; then
 fi
 
 if [ -f "templates/README.md.template" ]; then
+    if [ -L "README.md" ] || { [ -f "README.md" ] && ! { git ls-files --error-unmatch README.md && git diff --quiet HEAD -- README.md; } > /dev/null 2>&1; }; then
+        # This README.md is not in Git as it stands, or is a link: keep it under a name not yet used
+        KEPT="README.before-setup.md"
+        N=2
+        while [ -e "$KEPT" ] || [ -L "$KEPT" ]; do KEPT="README.before-setup.$N.md"; N=$((N + 1)); done
+        mv README.md "$KEPT"
+        echo "✓ Kept your README.md as $KEPT"
+    fi
     cp templates/README.md.template README.md
 fi
 
@@ -72,7 +90,7 @@ replace_placeholder "YOUR_NAME" "$USER_NAME" "README.md"
 replace_placeholder "YOUR_CLOSING_STATEMENT" "Where patterns evolve through practice" "README.md"
 
 # Create CLAUDE.md as symlink if it doesn't exist
-if [ ! -e "CLAUDE.md" ]; then
+if [ ! -e "CLAUDE.md" ] && [ ! -L "CLAUDE.md" ]; then
     ln -s AGENTS.md CLAUDE.md
     echo "✓ Created CLAUDE.md symlink"
 fi
@@ -106,7 +124,7 @@ echo "════════════════════════�
 echo
 echo "Your governance layer is ready. Next steps:"
 echo "1. Review AGENTS.md and README.md"
-echo "2. Start documenting your patterns in patterns/"
+echo "2. Start documenting your patterns in .aget/patterns/"
 echo "3. Track decisions in .aget/evolution/"
 echo "4. Run ./validate.sh to verify setup"
 echo

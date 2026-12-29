@@ -1,7 +1,7 @@
 # Agent Configuration
 
-@aget-version: 3.41.0
-@aget-canonical-specs: https://github.com/aget-framework/aget/tree/v3.41.0/specs — reliance-only conformance (D-1, 2026-07-04): this template runs the version's features; specs are canonical-referenced, not copied locally
+@aget-version: 3.41.1
+@aget-canonical-specs: https://github.com/aget-framework/aget/tree/v3.41.1/specs — reliance-only conformance (D-1, 2026-07-04): this template runs the version's features; specs are canonical-referenced, not copied locally
 
 ## Agent Compatibility
 This configuration follows the AGENTS.md open-source standard for universal agent configuration.
@@ -25,7 +25,7 @@ AGET occupies a unique niche in the agent framework landscape:
 - Human-centric governance (gated releases, evidence-based planning)
 
 ## Project Context
-template-supervisor-aget - Supervisor AGET template - v3.41.0
+template-supervisor-aget - Supervisor AGET template - v3.41.1
 
 **Note**: Update this section when instantiating template:
 - Change project name to your supervisor agent name
@@ -486,7 +486,7 @@ When user says "wind down" or "save work":
   fi
   ```
 - Commit only the files the user staged with `git add`; everything else stays on this computer only: name it
-- Create session notes in `sessions/SESSION_YYYY-MM-DD.md`
+- Create session notes in `sessions/SESSION_YYYY-MM-DD.md`, open steps as bullets under `## Pending Work`
   - Use Session Metadata Standard v1.0 (see `.aget/docs/SESSION_METADATA_STANDARD_v1.0.md` if available)
   - Include YAML frontmatter with quantitative metrics when possible
   - Capture: exchanges, tool_calls, objectives, blockers, patterns_discovered
